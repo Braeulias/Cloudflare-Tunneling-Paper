@@ -1,5 +1,5 @@
 [[setup]]
-== Prepare the Linux environment
+== Run the website on Linux
 
 === Check the tools
 
@@ -16,7 +16,7 @@ Look for both *Client* and *Server* under `docker version`. If only the client r
 
 === Choose a starting point
 
-The supplied project contains a `lab/` folder. For a guided build, open a terminal in the project root and copy only the demo files into a new directory. You will create `compose.yaml` in that directory in <<nginx>>.
+The supplied project contains a `lab/` folder. For a guided build, open a terminal in the project root and copy only the demo files into a new directory. You will create `compose.yaml` in that directory in the next section.
 
 [source,shell]
 ----

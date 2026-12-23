@@ -1,0 +1,116 @@
+[[background]]
+== Why a tunnel works from home
+
+=== Two different ways to reach the same laptop
+
+Imagine a friend on mobile data opening _Alpine Light_. In a direct setup their browser would need a public address that leads to your network. In the setup below their browser connects to Cloudflare. The laptop has already contacted Cloudflare by the time the friend clicks the link.
+
+[[overview]]
+.The upper path needs an incoming route. On the lower path the laptop connects first.
+[plantuml,architecture,svg,pdfwidth=100%]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam ArrowColor #A20E31
+skinparam ParticipantBackgroundColor #F8E9ED
+skinparam ParticipantBorderColor #A20E31
+skinparam LifeLineBorderColor #64748B
+hide footbox
+participant "Phone" as P
+participant "Cloudflare" as E
+participant "Home router" as R
+box "Linux laptop" #EFF4F6
+participant "cloudflared" as C
+participant "Web server" as W
+end box
+group Direct IPv4 hosting with port forwarding
+P -> R : New connection to home IP
+R -> W : Apply forwarding rule
+end
+group Quick Tunnel
+C -> R : Start outbound connection
+R -> E : Connect to Cloudflare
+P -> E : Open public HTTPS link
+E -> R : Request on existing connection
+R -> C : Deliver tunnel traffic
+C -> W : Local HTTP request
+end
+@enduml
+----
+
+The first path assumes that the server listens on an address the router can reach. A *port forwarding rule* might say, “Send incoming TCP connections on port 443 to port 443 on the laptop at 192.168.1.50.” The laptop would also need a service that understands HTTPS, a valid certificate and a firewall rule allowing that traffic.
+
+The second path needs no forwarding rule at home. The laptop still uses the router for every packet going to Cloudflare. What changes is *who opens the connection*. That distinction explains why this setup can work on a network where you cannot change the router settings. <<tunnel>>
+
+=== Where the files live
+
+Nginx runs on the laptop. It reads the requested file from disk and sends its contents to the connector. Cloudflare supplies a public address and passes requests between the visitor and the connector. Starting a Quick Tunnel does not upload a copy of the website to a permanent hosting service. If the laptop sleeps, it cannot answer a fresh request.
+
+<<<
+
+=== Why does the router let the request through?
+
+When you watch a video, your laptop starts a connection to a remote server. Most of the bytes then travel towards your laptop. You do not have to open a port on the router for each video. The router already knows which device started the exchange.
+
+A common home IPv4 setup uses *network address translation* (NAT). Several devices share a public address. To keep their traffic separate, the gateway can rewrite both the source address and the source port of outgoing packets. It remembers the mapping and uses it in reverse when packets come back. <<nat>>
+
+.An illustrative mapping for a connector using UDP
+[cols="32,68",options="header",stripes=even]
+|===
+|Point in the exchange |Address and port
+|Leaving the laptop |The source is `192.168.1.50:52000`.
+|Leaving the router |The translated source is `203.0.113.10:41001`. The destination is Cloudflare on port 7844.
+|Returning to the router |Cloudflare sends traffic back to `203.0.113.10:41001`.
+|Returning to the laptop |The router restores the destination to `192.168.1.50:52000`.
+|===
+
+These illustrative numbers start at the laptop interface. The temporary mapping on port 41001 grants no general permission to connect to the laptop.
+
+A *stateful firewall* makes a separate decision about which packets to allow. It can allow traffic belonging to an existing exchange while rejecting an unrelated incoming connection. When Cloudflare sends a website request through the established tunnel, the router sees traffic from Cloudflare on the connector's existing path. The visitor's connection ends at Cloudflare.
+
+=== What if the provider also uses NAT?
+
+With carrier-grade NAT (CGNAT), several households can share one public IPv4 address. A rule on your router cannot decide which household receives an incoming connection at the provider's gateway. Dynamic DNS can keep a name pointed at a changing IP address, but cannot create that missing route. An outbound tunnel can work across both gateways if they allow its traffic. <<shared>>
+
+Public IPv6 can avoid that translation step. Direct access still requires a listener, firewall permission and an IPv6 route.
+
+<<<
+
+=== A reverse proxy and a tunnel do different jobs
+
+A *reverse proxy* is a public server that accepts requests on behalf of another web server. The server holding the original files is called the *origin*. Here Cloudflare is the reverse proxy and Nginx is the origin. A proxy needs some way to reach that origin. With a private laptop, finding that path is the central problem. <<http>>
+
+A *tunnel* carries one conversation inside another. In this example, the inner conversation is an HTTP request for a file and the corresponding response. The outer conversation is the long-lived, encrypted connection between Cloudflare and cloudflared. The connector takes the request out of the tunnel and sends an ordinary HTTP request to Nginx.
+
+[[streams]]
+.Two visitors can use the same tunnel without receiving each other's responses
+[plantuml,streams,svg,pdfwidth=97%]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam ArrowColor #A20E31
+skinparam ParticipantBackgroundColor #F8E9ED
+skinparam ParticipantBorderColor #A20E31
+skinparam LifeLineBorderColor #64748B
+hide footbox
+participant "Phone A" as A
+participant "Phone B" as B
+participant "Cloudflare" as E
+participant "cloudflared" as C
+C -> E : Establish tunnel
+A -> E : GET /style.css
+E -> C : Stream A, request stylesheet
+B -> E : GET /app.js
+E -> C : Stream B, request script
+C --> E : Stream B, JavaScript
+E --> B : app.js
+C --> E : Stream A, CSS
+E --> A : style.css
+@enduml
+----
+
+A single transport connection can carry several independent streams. This is called *multiplexing*. In <<streams>>, the script is ready first. The stream identifies which request the bytes belong to, so the proxy can send the script to phone B while phone A waits. The labels A and B stand for stream identifiers. The order is an example, and the local Nginx requests are omitted for clarity. <<quic>> <<h2>>
+
+This also explains what the tunnel exposes. The connector receives requests for the service you configure. A visitor opening the web address cannot use that address as a general connection to arbitrary devices on your home network. Every file the configured web server offers, however, is potentially public.

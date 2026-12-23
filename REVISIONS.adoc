@@ -1,6 +1,6 @@
 = Revision notes for Self-Hosting a Public Web Server Using Cloudflare Tunnels
 
-*Status* — Revised on 23 December 2026. Awaiting feedback on the progressive setup and question 20. The chapter map at the end refers to the previous edition.
+*Status* — Five-chapter edition complete. The preceding eight-chapter guide is tagged nginx-walkthrough-v1. The original planning notes and chapter map below are retained for context.
 
 == Structure
 

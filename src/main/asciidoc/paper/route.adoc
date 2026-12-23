@@ -1,15 +1,46 @@
 [[route]]
-== How a request reaches your laptop
+== From the public URL to index.html
 
-=== Who starts the connection?
+=== How Cloudflare finds the right tunnel
 
-A home router tracks outgoing connections so it can route replies. For a new inbound connection, an IPv4 forwarding rule can tell the router which computer to contact. If several homes share one public IPv4 address, the provider controls another gateway upstream. <<nat>>
+Suppose two classmates start identical copies of the lab. Each has a container named `website` and an Nginx server on port 80. The public links differ. How does Cloudflare know which laptop should return the page?
 
-The connector opens an encrypted channel out to Cloudflare. Cloudflare can then send requests back towards the laptop over that channel. <<tunnel>>
+There are three lookups. Each one answers a different question.
+
+[cols="29,32,39",options="header",stripes=even]
+|===
+|Who asks? |Question |Answer
+|Phone |Where do I connect for the public hostname? |The public DNS resolver returns a Cloudflare address.
+|Cloudflare |Which site did the browser ask for? |The requested hostname selects the corresponding tunnel.
+|Connector |Where is `website` on this laptop? |Docker's DNS supplies the address of the local Nginx container.
+|===
+
+DNS is a directory of names. A resolver can answer from a cached record or query the DNS hierarchy. The public address it returns can serve many websites. The hostname therefore remains important after the browser has found the address. <<dns>>
+
+=== What the phone sends
+
+Here is a simplified request in HTTP/1.1 form. The hostname is illustrative. Modern HTTP versions carry equivalent information in a different format. <<http>>
+
+[source,http]
+----
+GET /style.css HTTP/1.1
+Host: alpine-demo.example.org
+Accept: text/css
+----
+
+The host identifies the site. The path `/style.css` identifies the file on that site. Cloudflare routes the request to the tunnel associated with the host. The connector uses the configured service URL to request `http://website:80/style.css`. Nginx reads `/usr/share/nginx/html/style.css`, which is the mounted copy of `website/style.css` on the laptop.
+
+This is why two classmates can use the same local service name. Each connector resolves it inside its own Compose network. Neither the phone nor Cloudflare's public DNS needs the container's IP address.
+
+<<<
+
+=== Follow the first page load
+
+The diagram assumes a working public hostname, an empty browser cache and an origin fetch. The tunnel is already open when the visitor scans the link.
 
 [[request]]
-.A request that needs a fresh response from Nginx
-[plantuml,phone-route,svg,pdfwidth=91%]
+.A fresh request and its response, including the two ends of the tunnel
+[plantuml,phone-route,svg,pdfwidth=96%]
 ----
 @startuml
 skinparam shadowing false
@@ -27,31 +58,34 @@ participant cloudflared as C
 participant Nginx as W
 end box
 C -> E : Open encrypted tunnel
-... a visitor opens the URL ...
-B -> R : Look up hostname
-R --> B : Edge address
-B -> E : HTTPS GET /
-E -> C : Forward over tunnel
-C -> W : HTTP GET /
-W --> C : index.html
-C --> E : Return file
-E --> B : HTTPS response
+... visitor opens the URL ...
+B -> R : Resolve hostname
+R --> B : Cloudflare IP
+B <-> E : TLS handshake
+B -> E : GET /
+E -> C : Forward request
+C -> W : GET / on port 80
+W --> C : 200 and index.html
+C --> E : Return response
+E --> B : Deliver HTML
 @enduml
 ----
 
-The phone first asks a DNS resolver where to reach the hostname. It then opens an HTTPS connection to Cloudflare. Cloudflare acts as a *reverse proxy*, accepting the request for the site and selecting the corresponding tunnel. The connector forwards the request to Nginx. The phone never connects directly to the home router.
-
-The browser reads the HTML and requests `style.css` and `app.js`. Clicking the button later changes a CSS class inside the browser. The button can still work after the server stops.
+. *Find the public endpoint.* The phone obtains an address through DNS and connects to Cloudflare on port 443.
+. *Check the site's identity.* During the TLS handshake the browser verifies the certificate for the requested hostname. The browser and Cloudflare establish keys to protect their conversation. <<tls>>
+. *Ask for the page.* The browser requests `/`. Cloudflare selects the matching tunnel and sends the request to the connector over the established transport.
+. *Read the file.* The connector contacts Nginx. For the root path Nginx serves `index.html` from the mounted directory and returns a status code and the HTML.
+. *Render the page.* The phone receives the response, parses the document and asks for `style.css` and `app.js`. The browser draws the mountains and attaches the click handler. Switching to dusk then runs entirely on the phone.
 
 <<<
 
-=== Follow the ports
+=== Where does encryption end?
 
-Why does the tunnel use port 80 when the local preview uses 8080? The laptop browser enters through a port that Docker publishes on the host. The connector is already on the Compose network, where it can reach Nginx directly. <<network>>
+The browser shows HTTPS even though the connector uses `http://website:80`. Each connection has its own protection.
 
-[[ports-diagram]]
-.Two independent paths to the same web server
-[plantuml,local-routes,svg,pdfwidth=96%]
+[[trust]]
+.The browser and the connector establish separate encrypted connections
+[plantuml,trust,svg,pdfwidth=95%]
 ----
 @startuml
 skinparam shadowing false
@@ -61,29 +95,52 @@ skinparam ParticipantBackgroundColor #F8E9ED
 skinparam ParticipantBorderColor #A20E31
 skinparam LifeLineBorderColor #64748B
 hide footbox
-participant "Laptop browser" as B
-participant "Docker port" as P
-box "Compose network" #EFF4F6
-participant Nginx as N
+participant Phone
+participant Cloudflare as E
+box "Docker network on the laptop" #EFF4F6
 participant cloudflared as C
+participant Nginx
 end box
-B -> P : 127.0.0.1:8080
-P -> N : Forward to port 80
-N --> B : Local preview
-C -> N : website:80
-N --> C : Response to connector
+Phone <-> E : HTTPS / TLS
+E <-> C : Encrypted tunnel
+C <-> Nginx : HTTP
 @enduml
 ----
 
-[cols="26,74",options="header",stripes=even]
+Cloudflare terminates the browser's TLS session. It can read the HTTP request and response, including the contents of the page. The tunnel separately protects the trip to the laptop. The final HTTP connection stays within the Docker network in this configuration. Moving Nginx to another machine would change that boundary.
+
+A certificate authenticates the public site to the browser. It does not decide which people may read the files. A random URL can be forwarded. For a restricted demonstration, Cloudflare documents an optional email verification setting, `--allowed-mail`, on supported connector versions. <<quickdocs>>
+
+=== Do you need a permanent address?
+
+[cols="28,36,36",options="header",stripes=even]
 |===
-|Address or port |Which connection uses it?
-|`127.0.0.1:8080` |The browser on the Linux host reaches Docker's published port.
-|`website:80` |The connector looks up the service through Docker's internal DNS and contacts Nginx.
-|`443` |The visitor's browser uses the standard HTTPS port at Cloudflare.
-|`7844` |The connector contacts Cloudflare using QUIC over UDP or HTTP/2 over TCP. <<firewall>>
+| |Quick Tunnel |Named tunnel with a public hostname
+|Address |Generated under `trycloudflare.com` |A hostname you configure
+|After a restart |A new process can receive a different URL. |The configured name can remain the same.
+|Typical use |A short demonstration |Repeated visits or a printed QR code
 |===
 
-Changing `8080` to `8081` affects the preview alone. Removing the `ports` block entirely would remove that preview route while leaving traffic between the two containers possible. Conversely, replacing `website` with `localhost` in the tunnel command tells the connector to contact itself.
+A named tunnel keeps the address stable when you change computers. Visitors still need an active connector and a reachable origin. <<named>>
 
-The browser's HTTPS session ends at Cloudflare. A separate encrypted connection protects the tunnel. The last hop in <<ports-diagram>> uses HTTP inside Docker. Cloudflare can process the page contents. If you move Nginx to another machine, review how to protect that last hop before carrying private data over it.
+<<<
+
+=== What the demonstration showed
+
+The lab ran Nginx 1.31.11 and cloudflared 2026.12.2 on Linux. The laptop retrieved all three files correctly. A second container reached the same page by service name, even without the host port. Starting the online profile produced a temporary address and a registered connection.
+
+Both public trials stopped at the first browser step in <<request>>. Curl returned exit code 6 and a public DNS lookup returned NXDOMAIN, meaning the resolver reported that the requested name did not exist. No HTTP request for the page could follow that lookup. The tests did not establish why the names were unavailable. The screenshots therefore show the local page and the connector logs. <<curl>>
+
+Compare that result with deliberately stopping Nginx using `docker compose stop website`. Here the laptop does know the address, but the service is no longer listening. Curl reports exit code 7. Restarting the existing container with `docker compose start --wait website` restores the local response.
+
+[[failed]]
+.A local connection failure followed by a successful HTTP response
+image::failure.png[Terminal showing curl exit 7 and HTTP 200 after restart,pdfwidth=93%]
+
+=== What the supplied launcher adds
+
+The finished `lab/compose.yaml` adds a health check. It fetches `/` inside Nginx and lets Compose wait for a successful response before starting cloudflared. It also restricts container privileges. Neither setting determines whether a phone can resolve the public name. <<startup>> <<services>>
+
+The optional `lab/start.sh` starts the online profile, extracts the URL from the current connector logs and repeats the HTML comparison from <<verify>>. Run `./stop.sh` in that folder even if verification fails. A failed check can leave the connector running.
+
+The central idea is simple. The laptop opens an outbound connection that Cloudflare can use in both directions. The visitor needs only the public hostname. The connector needs only a route to Nginx. Knowing which side uses which address explains both why the setup works without port forwarding and where to look when a page fails to load.

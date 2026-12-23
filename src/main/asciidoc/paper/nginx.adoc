@@ -1,7 +1,8 @@
-[[nginx]]
-== Serve the website with Nginx
+<<<
 
-=== Create the first service
+[[nginx]]
+
+=== Create the Nginx service
 
 Create `compose.yaml` beside `website/`. Keep the indentation shown below. In YAML, spaces determine which settings belong together. <<nginxdocs>> <<mount>>
 
@@ -56,3 +57,54 @@ image::local.png[Terminal showing port 8080 and HTTP 200 OK,pdfwidth=95%]
 Open `website/index.html` on the laptop. Change the text inside `<h1>` from _Alpine Light_ to _Evening Light_. Save and reload. The title on the page changes immediately because Nginx reads from the mounted directory. Restore the original heading for the next steps.
 
 A bind mount connects a host path to a container path. Here it covers the default files in the Nginx image. If the mount points to an empty directory, the image's welcome page cannot fill the gap. If you see a 403 at the root, check for a readable `index.html` and the spelling of `./website` before changing anything in Cloudflare. <<mount>>
+
+<<<
+
+=== How Docker connects the two containers
+
+Why does the tunnel use port 80 when the local preview uses 8080? The laptop browser enters through a port that Docker publishes on the host. The connector is already on the Compose network, where it can reach Nginx directly. <<network>>
+
+[[ports-diagram]]
+.Two independent paths to the same web server
+[plantuml,local-routes,svg,pdfwidth=96%]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam ArrowColor #A20E31
+skinparam ParticipantBackgroundColor #F8E9ED
+skinparam ParticipantBorderColor #A20E31
+skinparam LifeLineBorderColor #64748B
+hide footbox
+participant "Laptop browser" as B
+participant "Docker port" as P
+box "Compose network" #EFF4F6
+participant Nginx as N
+participant cloudflared as C
+end box
+B -> P : 127.0.0.1:8080
+P -> N : Forward to port 80
+N --> B : Local preview
+C -> N : website:80
+N --> C : Response to connector
+@enduml
+----
+
+Read `127.0.0.1:8080:80` from left to right. The first field selects the laptop's loopback interface. The middle field is the port the browser opens. The last field is the port where Nginx receives the request. Changing the middle field affects the preview alone.
+
+The connector will use `http://website:80`. Docker's internal DNS resolves `website` to the current container address. This is useful when Compose replaces a container. Its IP address may change, while the service name stays the same.
+
+=== Try the connector's route yourself
+
+With Nginx still running, start a temporary second container and ask it to download the page over the Compose network.
+
+[source,shell]
+----
+docker compose run --rm --no-deps -T website \
+  wget -qO- http://website:80/ | cmp - website/index.html
+echo $?
+----
+
+The temporary container uses the Nginx image but runs wget in place of its normal server command. The pipe sends the response to `cmp`. An exit status of zero means the returned HTML matches your file byte for byte.
+
+In a separate run, the same test succeeded after removing the entire `ports` block. All 416 bytes matched. This is why the connector can reach Nginx even when no host port is published. Keep the mapping in your copy so you can still preview the site.

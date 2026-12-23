@@ -29,7 +29,7 @@ docker compose --profile online down
 ----
 
 Open http://127.0.0.1:8080/ before the last command to try the button.
-To build the setup progressively instead, follow chapter 2 of the PDF.
+To build the setup progressively instead, follow chapter 3 of the PDF.
 
 == Optional public demo
 

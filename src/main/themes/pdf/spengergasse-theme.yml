@@ -75,6 +75,7 @@ heading:
 link:
   font_color: $brand_link_color
 list:
+  item_spacing: 4
   indent: $base_font_size * 1.5
 header:
   height: 0.75in

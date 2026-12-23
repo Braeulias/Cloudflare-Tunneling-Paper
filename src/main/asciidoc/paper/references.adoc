@@ -1,7 +1,8 @@
+:!sectnums:
 [bibliography]
 == References
 
-The linked documentation was consulted on 23 December 2026.
+Accessed 23 December 2026.
 
 * [[[quickdocs,1]]] Cloudflare. https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/[Quick Tunnels].
 * [[[services,2]]] Docker. https://docs.docker.com/reference/compose-file/services/[Compose service configuration and health checks].
@@ -18,9 +19,19 @@ The linked documentation was consulted on 23 December 2026.
 * [[[errors,13]]] Cloudflare. https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/troubleshoot-tunnels/common-errors/[Common tunnel errors].
 * [[[named,14]]] Cloudflare. https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/[DNS records for tunnels].
 
+* [[[shared,15]]] RFC Editor. https://www.rfc-editor.org/rfc/rfc6598[RFC 6598. Shared address space for carrier-grade NAT].
+* [[[http,16]]] RFC Editor. https://www.rfc-editor.org/rfc/rfc9110[RFC 9110. HTTP Semantics].
+* [[[quic,17]]] RFC Editor. https://www.rfc-editor.org/rfc/rfc9000[RFC 9000. QUIC streams and multiplexing].
+* [[[h2,18]]] RFC Editor. https://www.rfc-editor.org/rfc/rfc9113[RFC 9113. HTTP/2].
+* [[[dns,19]]] RFC Editor. https://www.rfc-editor.org/rfc/rfc1034[RFC 1034. Domain Names, Concepts and Facilities].
+* [[[tls,20]]] RFC Editor. https://www.rfc-editor.org/rfc/rfc8446[RFC 8446. Transport Layer Security 1.3].
+* [[[protocol,21]]] Cloudflare. https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/cloudflared-parameters/run-parameters/[Tunnel run parameters].
+
+* [[[sourcecode,22]]] Cloudflare. https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/tunnel/quick_tunnel.go[Quick Tunnel provisioning in cloudflared].
+
 [discrete]
 === Project details
 
 HTL Spengergasse, Vienna · Programming and Software Engineering (POS) · 2026/27
 
-The examples use the accompanying `lab/` project. The diagrams were drawn in PlantUML. The browser images show Firefox. The terminal images show recorded Linux shell output rendered in xterm.js. OpenAI Codex assisted with writing, implementation, testing and document preparation.
+The lab uses PlantUML, Firefox and Linux shell recordings rendered with xterm.js. OpenAI Codex assisted with writing, implementation, testing and layout.

@@ -1,0 +1,36 @@
+[[verify]]
+=== Is the site actually public?
+
+A registration message answers one question. The connector reached Cloudflare. A visitor still needs to resolve the hostname and successfully request a file. Test that complete path before you share the address.
+
+In Bash, run the first line and paste the current HTTPS address when prompted. Then run the remaining lines in the same terminal.
+
+[source,bash]
+----
+read -r -p "Quick Tunnel URL: " url
+check=$(mktemp)
+curl -fsS --max-time 15 "${url%/}/" -o "$check" &&
+  cmp website/index.html "$check" &&
+  echo "HTML matches"
+unlink "$check"
+----
+
+The message appears only when the download succeeded and both files match byte for byte. If it succeeds, turn off Wi-Fi on a phone, open the same URL on mobile data and try the button. A fresh page load checks the public path. Clicking a button on an already loaded page only tests the JavaScript in that browser.
+
+[cols="32,68",options="header",stripes=even]
+|===
+|Result |What it tells you
+|Cannot resolve host |The browser or curl could not find a public address. Check the latest name, allow time for DNS and retry from a second network.
+|502 with an unreachable origin |Cloudflare reached the connector, but the connector could not reach its target. Check `website:80` using the peer test in <<setup>>. <<errors>>
+|HTML matches |The correct document arrived. Check the CSS and JavaScript separately in the browser.
+|===
+
+=== Close the tunnel
+
+[source,shell]
+----
+docker compose stop cloudflared
+curl -I http://127.0.0.1:8080/
+----
+
+The preview still works because it takes a separate path to Nginx. Use `docker compose --profile online down` to remove both containers. Your files stay on disk. A new Quick Tunnel process can receive a different URL. <<quickdocs>>

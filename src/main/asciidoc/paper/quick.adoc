@@ -38,36 +38,81 @@ Docker downloads the image if necessary. In the logs, look for a generated HTTPS
 
 <<<
 
-=== Check the public route
+=== What happens when you press Enter?
 
-Press kbd:[Ctrl+C] to leave the log display. The services continue running because you started them with `-d`. To see the current connector's output again, run `docker compose logs cloudflared`. If the container has restarted, use the most recent address.
-
-[[registered]]
-.The running services and registration message, filtered to omit the temporary hostname
-image::online.png[Terminal showing both services and tunnel registration,pdfwidth=96%]
-
-Registration tells you that the connector reached Cloudflare. The next check asks whether a visitor can reach the correct document. In a Bash terminal, run the first line and paste the generated address when prompted. Use the base URL without a path.
-
-[source,bash]
-----
-read -r -p "Quick Tunnel URL: " url
-check=$(mktemp)
-curl -fsS --max-time 15 "${url%/}/" -o "$check" &&
-  cmp website/index.html "$check" &&
-  echo "HTML matches"
-rm -f "$check"
-----
-
-The message appears only when the download succeeded and both files match byte for byte. If curl reports that it cannot resolve the host, work through <<diagnosis>>. If it succeeds, turn off Wi-Fi on a phone, open the same URL on mobile data and try the button. This tests a second network and the resources the HTML refers to.
-
-=== End sharing
+The command `docker compose --profile online up -d` selects the services, then leaves them running in the background. The image already contains the cloudflared executable. Compose passes the following arguments to it.
 
 [source,shell]
 ----
-docker compose stop cloudflared
-curl -I http://127.0.0.1:8080/
+cloudflared tunnel --no-autoupdate --url http://website:80
 ----
 
-This stops the public connector while leaving Nginx available on the laptop. For a full shutdown, run `docker compose --profile online down`. Your mounted files stay on disk. Closing the terminal or running a local-only start command does not reliably end an existing online session.
+The address after `--url` tells the connector where it should *deliver* requests. It is not the address you send to a friend. Cloudflare supplies that second address during startup. <<quickdocs>>
 
-A Quick Tunnel address belongs to the running process. After a restart, copy the new address before sharing it. A saved bookmark or printed QR code can lead to the old one. <<quickdocs>>
+[[creation]]
+.Provisioning the temporary name and opening the transport are separate steps
+[plantuml,creation,svg,pdfwidth=96%]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam ArrowColor #A20E31
+skinparam ParticipantBackgroundColor #F8E9ED
+skinparam ParticipantBorderColor #A20E31
+skinparam LifeLineBorderColor #64748B
+hide footbox
+participant "Compose" as D
+participant "cloudflared" as C
+participant "Quick Tunnel service" as Q
+participant "Cloudflare edge" as E
+D -> C : Start process
+C -> Q : Request a temporary tunnel
+Q --> C : Hostname and tunnel credentials
+C -> E : Connect and register
+E --> C : Registration confirmed
+note over C,E #EFF4F6 : Ready to carry requests
+@enduml
+----
+
+Cloudflare controls the domain `trycloudflare.com`. The Quick Tunnel service assigns a random name beneath it and supplies the connector with temporary credentials. <<sourcecode>> These identify the tunnel when the connector registers. They serve a different purpose from a visitor password. The default example still allows anyone with the URL to request the site.
+
+[[registered]]
+.The two running services and a filtered registration message from the lab
+image::online.png[Terminal showing both services and tunnel registration,pdfwidth=90%]
+
+Press kbd:[Ctrl+C] to leave the log display. This stops following the log. The connector keeps running. Copy the full HTTPS address from the latest startup. An earlier address can remain visible in the same container's logs after a restart.
+
+<<<
+
+include::verify.adoc[]
+
+<<<
+
+=== What keeps the tunnel open?
+
+The connector maintains a transport connection even when nobody is viewing the page. A new visitor can therefore send a request without waiting for the laptop to open a fresh connection to Cloudflare. The connector can detect a broken path and try to reconnect. A transfer interrupted by a Wi-Fi outage may still fail, even if the next request succeeds.
+
+Cloudflare supports two transports for this link. Both can carry multiple requests like those in <<streams>>. The command in this guide leaves the selection to cloudflared. <<firewall>> <<protocol>>
+
+[cols="22,39,39",options="header",stripes=even]
+|===
+| |QUIC |HTTP/2
+|Network traffic |UDP to port 7844 |TCP to port 7844
+|Delivery |QUIC tracks missing data and delivers bytes in order within each stream.
+|TCP delivers an ordered sequence of bytes for the whole connection.
+|Packet loss |Other streams can continue if they have the data they need.
+|A gap in TCP can hold back later bytes for several streams.
+|===
+
+For the page in this example, a missing packet containing stylesheet data could delay the script on the same TCP connection. QUIC can deliver the script independently when its own bytes have arrived. Both transports still share the laptop's upload capacity. A slow connection can affect every stream. <<quic>> <<h2>>
+
+=== Which protocol did the browser use?
+
+The browser and the connector make independent choices. A browser developer panel showing HTTP/2 tells you about the phone's connection to Cloudflare. To check the connector's transport, look at its registration log instead.
+
+[source,shell]
+----
+docker compose logs cloudflared | grep 'Registered tunnel'
+----
+
+Look for the protocol on the registration line. In the lab, the first startup reported QUIC. A successful connectivity test for both protocols would only show that both were available. On a restricted network, ordinary web browsing on port 443 can work while outbound tunnel traffic on 7844 is blocked. Opening an incoming port at home would not fix that problem.

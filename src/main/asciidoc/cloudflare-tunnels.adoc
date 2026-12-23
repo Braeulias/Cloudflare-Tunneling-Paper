@@ -15,6 +15,8 @@ Elias
 
 include::paper/intro.adoc[]
 
+include::paper/background.adoc[]
+
 include::paper/setup.adoc[]
 
 include::paper/nginx.adoc[]
@@ -22,11 +24,5 @@ include::paper/nginx.adoc[]
 include::paper/quick.adoc[]
 
 include::paper/route.adoc[]
-
-include::paper/operations.adoc[]
-
-include::paper/checks.adoc[]
-
-include::paper/conclusion.adoc[]
 
 include::paper/references.adoc[]
