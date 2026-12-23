@@ -1,0 +1,33 @@
+[[setup]]
+== Prepare the Linux environment
+
+=== Check the tools
+
+You need a Linux machine with Internet access, a terminal, a text editor, a browser and curl. If Docker is missing, follow the https://docs.docker.com/engine/install/[Docker Engine instructions] for your distribution and install the https://docs.docker.com/compose/install/linux/[Compose plugin]. Use a recent Compose release. The optional health check later in the guide uses `start_interval`. <<services>>
+
+[source,shell]
+----
+docker version
+docker compose version
+curl --version
+----
+
+Look for both *Client* and *Server* under `docker version`. If only the client responds, resolve the daemon or permission error first. The command `docker compose` uses the plugin, with a space between the words. You do not need a separate Nginx or cloudflared installation on the host.
+
+=== Choose a starting point
+
+The supplied project contains a `lab/` folder. For a guided build, open a terminal in the project root and copy only the demo files into a new directory. You will create `compose.yaml` in that directory in <<nginx>>.
+
+[source,shell]
+----
+mkdir alpine-light
+cp -r lab/website alpine-light/
+cd alpine-light
+ls website
+----
+
+You should see `index.html`, `style.css` and `app.js`. Leave the shell in this directory for the rest of the walkthrough. To try the finished example directly, use `cd lab` from the project root instead and skip the file edits. Its Compose file already includes the later improvements.
+
+=== Why use containers?
+
+You could install both programs on Linux and point cloudflared at the port on which Nginx listens. In that case the programs could share the host's loopback interface. With containers you can describe the setup in one file and give the programs their own network. That changes one important detail. In the connector container, `localhost` means the connector itself. You will use the name `website` to reach Nginx. <<network>>

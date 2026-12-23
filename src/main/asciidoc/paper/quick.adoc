@@ -1,0 +1,73 @@
+[[quick]]
+== Open a Cloudflare Quick Tunnel
+
+=== Add the connector
+
+Append this block to `compose.yaml`. Indent `cloudflared` by two spaces, level with `website`. Do not repeat `services:`.
+
+.The second service, before adding a health check
+[source,yaml]
+----
+include::{lab}/compose.yaml[lines=18..21]
+----
+
+[cols="35,65",options="header",stripes=even]
+|===
+|Setting |Why it is here
+|`image` |Runs Cloudflare’s connector in its own container.
+|`profiles: [online]` |Makes the connector optional. <<profiles>>
+|`tunnel` |Asks cloudflared to create the connection to Cloudflare.
+|`--no-autoupdate` |Leaves updates to the container operator.
+|`--url` |Sets the destination for forwarded requests.
+|`http://website:80` |Uses the Compose service name, Nginx's internal port and plain HTTP on the bridge network.
+|===
+
+=== Start sharing deliberately
+
+Anyone with the URL can request files by path, including unlinked ones. Keep private files and `compose.yaml` outside `website/`.
+
+[source,shell]
+----
+ls -la website
+docker compose --profile online config -q
+docker compose --profile online up -d
+docker compose logs -f cloudflared
+----
+
+Docker downloads the image if necessary. In the logs, look for a generated HTTPS address ending in `.trycloudflare.com` and a message that the connector registered.
+
+<<<
+
+=== Check the public route
+
+Press kbd:[Ctrl+C] to leave the log display. The services continue running because you started them with `-d`. To see the current connector's output again, run `docker compose logs cloudflared`. If the container has restarted, use the most recent address.
+
+[[registered]]
+.The running services and registration message, filtered to omit the temporary hostname
+image::online.png[Terminal showing both services and tunnel registration,pdfwidth=96%]
+
+Registration tells you that the connector reached Cloudflare. The next check asks whether a visitor can reach the correct document. In a Bash terminal, run the first line and paste the generated address when prompted. Use the base URL without a path.
+
+[source,bash]
+----
+read -r -p "Quick Tunnel URL: " url
+check=$(mktemp)
+curl -fsS --max-time 15 "${url%/}/" -o "$check" &&
+  cmp website/index.html "$check" &&
+  echo "HTML matches"
+rm -f "$check"
+----
+
+The message appears only when the download succeeded and both files match byte for byte. If curl reports that it cannot resolve the host, work through <<diagnosis>>. If it succeeds, turn off Wi-Fi on a phone, open the same URL on mobile data and try the button. This tests a second network and the resources the HTML refers to.
+
+=== End sharing
+
+[source,shell]
+----
+docker compose stop cloudflared
+curl -I http://127.0.0.1:8080/
+----
+
+This stops the public connector while leaving Nginx available on the laptop. For a full shutdown, run `docker compose --profile online down`. Your mounted files stay on disk. Closing the terminal or running a local-only start command does not reliably end an existing online session.
+
+A Quick Tunnel address belongs to the running process. After a restart, copy the new address before sharing it. A saved bookmark or printed QR code can lead to the old one. <<quickdocs>>

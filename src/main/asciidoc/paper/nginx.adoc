@@ -1,0 +1,58 @@
+[[nginx]]
+== Serve the website with Nginx
+
+=== Create the first service
+
+Create `compose.yaml` beside `website/`. Keep the indentation shown below. In YAML, spaces determine which settings belong together. <<nginxdocs>> <<mount>>
+
+.Local preview in compose.yaml
+[source,yaml]
+----
+include::{lab}/compose.yaml[lines=1..7]
+----
+
+[cols="32,68",options="header",stripes=even]
+|===
+|Setting |What it does here
+|`services` |Starts the list of programs for this project.
+|`website` |Names the service and its internal hostname.
+|`image` |Selects the official Alpine-based Nginx image.
+|`ports` |Connects port 8080 on the laptop to port 80 in Nginx.
+|`volumes` |Mounts `./website` at the Nginx document root.
+|`:ro` |Allows container reads and keeps editing on the host.
+|===
+
+=== Start the server
+
+[source,shell]
+----
+docker compose config -q
+docker compose up -d website
+docker compose ps
+----
+
+Compose validates the file silently, starts Nginx in the background and shows its status. Docker downloads the image on first use. If port 8080 is busy, change only `8080` to `8081` and repeat the commands.
+
+Open `{local-url}` on the laptop, adjusting the port if necessary. Binding to `127.0.0.1` keeps the preview local. <<ports>>
+
+<<<
+
+=== Check the page and the files
+
+Click *Switch to dusk*. The background should change and the button should now read *Switch to dawn*. If the title appears without the mountains, check the stylesheet. If the landscape appears but the button does nothing, check the script in the browser's Network and Console panels.
+
+[[dusk]]
+.The same local page after the browser ran the button's click handler
+image::dusk.png[Alpine Light in dusk mode,pdfwidth=83%]
+
+The following terminal checks answer two different questions. The first asks Docker which host address leads to port 80. The second asks the server for the HTTP headers of the root document.
+
+[[localterminal]]
+.The published address and the response from the tested Nginx container
+image::local.png[Terminal showing port 8080 and HTTP 200 OK,pdfwidth=95%]
+
+=== Make a change without rebuilding
+
+Open `website/index.html` on the laptop. Change the text inside `<h1>` from _Alpine Light_ to _Evening Light_. Save and reload. The title on the page changes immediately because Nginx reads from the mounted directory. Restore the original heading for the next steps.
+
+A bind mount connects a host path to a container path. Here it covers the default files in the Nginx image. If the mount points to an empty directory, the image's welcome page cannot fill the gap. If you see a 403 at the root, check for a readable `index.html` and the spelling of `./website` before changing anything in Cloudflare. <<mount>>

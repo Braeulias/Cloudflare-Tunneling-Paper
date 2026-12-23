@@ -1,0 +1,77 @@
+= Revision notes for Self-Hosting a Public Web Server Using Cloudflare Tunnels
+
+*Status* — Revised on 23 December 2026. Awaiting feedback on the progressive setup and question 20. The chapter map at the end refers to the previous edition.
+
+== Structure
+
+* Remove the abstract, appendices and index. The glossary is optional and can be dropped.
+* Keep references and useful citations.
+* Give the practical setup and operation of Cloudflare Tunnel the most space.
+
+== Content
+
+* Use straightforward language and a less academic tone. Explain how readers can set up their own public web server.
+* Retain enough networking background to explain the choices in the walkthrough. Shorten general explanations of how the Internet works.
+* Explain what happens in practice when the connector starts and when a visitor requests the site.
+
+== Agreed scope
+
+* Mount the website directory read-only into Nginx with `./website:/usr/share/nginx/html:ro`. Explain how readers can edit the files without rebuilding the image.
+* Explain the individual configuration lines alongside each example using short tables that describe each setting and why it is used.
+* Retain the title _Self-Hosting a Public Web Server Using Cloudflare Tunnels_.
+* Use a small, visually appealing demonstration website with HTML, CSS and JavaScript.
+* Switch the walkthrough from BusyBox to Nginx. Update the image, document root, ports, connector URL, health check, diagrams, commands and screenshots together. Verify the revised setup independently. The earlier BusyBox results cannot be presented as Nginx results.
+* Give a brief introduction to Cloudflare followed by a detailed practical explanation of the tunnel.
+* Omit the cost overview and price comparisons. Use the free Quick Tunnel workflow without requiring a paid plan or a personal domain.
+* Write for HTL students with basic IT knowledge and developers who are new to Cloudflare. Assume familiarity with a terminal and explain unfamiliar hosting concepts.
+* Cover Linux only. Give a short prerequisites section with official installation links and commands to verify Docker Engine and Compose. Start the walkthrough with Docker available.
+* Briefly explain how a web server and cloudflared could run directly on Linux. Use Docker Compose for the complete implementation.
+* Walk through Quick Tunnels in detail. Keep named tunnels to a short optional overview for now. Defer the custom domain and token setup walkthrough.
+* Replace the performance study, statistics and timing chart with practical checks and troubleshooting. Include stopping services separately, interpreting errors and restoring access. Distinguish observed results from expected behaviour.
+* Start with a minimal working setup and add improvements one at a time. This approach is provisional. Revisit it after the author sees the first revised walkthrough.
+* Use direct instructions for practical steps and plain explanations for how and why they work.
+* Teach the manual Docker Compose commands first. Keep the walkthrough usable without scripts. Briefly explain what the existing launcher automates and omit a line-by-line script tutorial.
+* Let the content determine the length. Keep the main text above ten pages and concise. Avoid padding and lengthy optional sections.
+
+== Figures, sources and formatting
+
+* Retain the Spengergasse branding and improve typography, spacing, code blocks and diagrams.
+* Combine technical diagrams with real terminal and browser screenshots at useful verification points. Use neutral demo content and keep credentials and personal information out of screenshots.
+* Keep sources easy to find. Check cross-references when removing the appendices and index.
+
+== Suggested outline for discussion
+
+. Show the finished setup and what the reader needs.
+. Build a minimal Compose setup, serve a small website locally and check it in the browser.
+. Start a Quick Tunnel, open the generated link from another network and learn how to stop sharing.
+. Trace that request through Cloudflare, the outbound connection and the Docker network. Explain NAT, HTTPS and service names where they matter.
+. Add health checks and container restrictions incrementally. Show manual service management before briefly introducing the launcher.
+. Briefly explain when a named tunnel and stable hostname would help.
+. Troubleshoot common failures, restrict access and explain what happens when the laptop sleeps.
+. Close with a short summary and references.
+
+Move essential commands and configuration into the relevant steps. Keep full supporting files in the accompanying project.
+
+== Open questions
+
+* Question 20 is deferred. After all other revisions are complete and the author has seen the result, ask again whether to repeat the complete, copyable `compose.yaml` at the end of the implementation chapter. Leave that extra listing out until the author decides.
+
+== Current chapter map
+
+Use the original chapter numbers and titles to track feedback even if sections move.
+The chapter files live in `src/main/asciidoc/paper/`.
+
+[cols="1,5,3",options="header"]
+|===
+|Chapter |Current title |File
+|1 |Introduction |intro.adoc
+|2 |Web hosting and networking fundamentals |network.adoc
+|3 |Traditional self-hosting |traditional.adoc
+|4 |Reverse proxies and network tunnelling |reverse.adoc
+|5 |Cloudflare Tunnel in operation |cloudflare.adoc
+|6 |Implementation with Docker Compose |implementation.adoc
+|7 |Security and privacy |security.adoc
+|8 |Testing and performance evaluation |tests.adoc
+|9 |Comparison and discussion |discussion.adoc
+|10 |Conclusion and future work |conclusion.adoc
+|===

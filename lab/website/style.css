@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  background: linear-gradient(160deg, #fdebc9, #ffa476);
+  color: #162e3e;
+  font: bold 16px system-ui, sans-serif;
+}
+main { min-height: 100vh; display: grid; align-content: center;
+  justify-items: start; padding-left: 8vw; isolation: isolate; }
+p { letter-spacing: .22em; font-size: clamp(11px, 1.4vw, 22px); }
+h1 { font: bold 8vw/.95 Georgia, serif; margin: .1em 0 .45em; }
+button { border: 0; border-radius: 2em; padding: .8em 1.4em;
+  font: inherit; background: #162e3e; color: white; cursor: pointer; }
+main::before, main::after { content: ""; z-index: -1; position: absolute; }
+main::before { top: 10%; right: 12%; width: 21vw; height: 21vw;
+  border-radius: 50%; background: #fff3cf; }
+main::after { inset: 0; background: linear-gradient(140deg,#448588,#10283a);
+  clip-path: polygon(0 90%,24% 83%,36% 88%,56% 72%,65% 74%,
+    81% 44%,87% 51%,100% 34%,100% 100%,0 100%); }
+.dusk { background: linear-gradient(160deg,#142443,#b15d84);
+  color: white; }
+.dusk button { color: #162e3e; background: #fff3cf; }

@@ -1,0 +1,18 @@
+[[intro]]
+== From a laptop to a phone
+
+You have a website running on your laptop. You send a friend `http://localhost:8080/`. On their phone the address points straight back to the phone. How do you give them a link that reaches your laptop instead, even when they are using mobile data?
+
+In this guide you will run a small website on Linux, open it locally and give it a temporary HTTPS address using Cloudflare Tunnel. You can try it without a domain, a Cloudflare account or a port forwarding rule on your router. <<quickdocs>>
+
+[[dawn]]
+.Alpine Light running locally in Firefox. The button changes the scene.
+image::dawn.png[Alpine Light at dawn with a peach sky and mountains,pdfwidth=95%]
+
+=== What you will build
+
+The demonstration site, _Alpine Light_, has three files. The HTML supplies the title and button. CSS draws the landscape. JavaScript lets a visitor switch from dawn to dusk. The button gives you a quick way to check whether the browser received more than just the first file.
+
+*NGINX* serves those files from your laptop. *Cloudflare* operates a network of public servers that can accept HTTPS requests on your behalf. A small program called *cloudflared* connects the two. Docker Compose lets you run each program in its own container and stop sharing without shutting down the local website.
+
+Start with a local preview. Only switch on the tunnel once you know exactly what the website directory contains. A Quick Tunnel with the settings used here allows anyone with the link to read the published files. Use the supplied sample rather than a private document.

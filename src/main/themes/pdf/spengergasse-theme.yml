@@ -1,0 +1,137 @@
+extends: default
+brand:
+  text_color: #333333
+  primary_color: #ac0e31
+  link_color: $brand_primary_color
+  literal_color: #b12146
+font:
+  catalog:
+    # Noto Serif supports Latin, Latin-1 Supplement, Latin Extended-A, Greek, Cyrillic, Vietnamese & an assortment of symbols
+    Noto Serif:
+      normal: notoserif-regular.ttf
+      bold: notoserif-bold.ttf
+      italic: notoserif-italic.ttf
+      bold_italic: notoserif-bold-italic.ttf
+    Knack:
+      normal: knack-codeblock.ttf
+      bold: knack-codeblock-bold.ttf
+      italic: knack-codeblock-italic.ttf
+      bold_italic: knack-codeblock-bold-italic.ttf
+    M+ 1mn:
+      normal: GEM_FONTS_DIR/mplus1mn-regular-subset.ttf
+      bold: GEM_FONTS_DIR/mplus1mn-bold-subset.ttf
+      italic: GEM_FONTS_DIR/mplus1mn-italic-subset.ttf
+      bold_italic: GEM_FONTS_DIR/mplus1mn-bold_italic-subset.ttf
+  fallbacks:
+    - Knack
+base:
+  font_size: 10.75
+  align: left
+  font_family: Noto Serif
+  font_color: $brand_text_color
+  line_height_length: 15.6
+  line_height: $base_line_height_length / $base_font_size
+title_page:
+  text_align: left
+  logo:
+    align: right
+    image: image:spengergasse-logo.png[pdfwidth=50%]
+    top: 0%
+  title:
+    top: 14%
+    font_color: $brand_primary_color
+    font_style: bold
+    font_size: 25
+  subtitle:
+    font_color: $brand_link_color
+  authors:
+    margin_top: 22mm
+  revision:
+    delimiter: ' - '
+    font_size: 10
+toc:
+  align: left
+page:
+  layout: portrait
+  margin: [25mm, 20mm, 15mm, 20mm]
+  size: A4
+vertical_rhythm: $base_line_height_length
+prose:
+  margin_bottom: 8
+
+block:
+  margin_top: 6
+  margin_bottom: 6
+heading:
+  h1_font_size: 22
+  h2_font_size: 15
+  h3_font_size: 13
+  font_color: $brand_primary_color
+  font_size: 18
+  font_style: bold
+  line_height: 1.2
+  margin_bottom: 10
+  image_vertical_align: top
+link:
+  font_color: $brand_link_color
+list:
+  indent: $base_font_size * 1.5
+header:
+  height: 0.75in
+  line_height: 1
+  recto:
+    left:
+      content: '{document-title}'
+    right:
+      content: image:spengergasse-logo.png[pdfwidth=25%]
+  verso:
+    right:
+      content: '{document-title}'
+    left:
+      content: image:spengergasse-logo.png[pdfwidth=25%]
+footer:
+  height: 0.75in
+  line_height: 1
+  recto:
+    left:
+      content: ''
+    right:
+      content: '{chapter-title} | *{page-number} / {page-count}*'
+  verso:
+    left:
+      content: '*{page-number} / {page-count}* | {chapter-title}'
+    right:
+      content: ''
+image:
+  align: center
+table:
+  caption_side: bottom
+  font_size: 10
+  border_color: D3DAE0
+  grid_color: D3DAE0
+  cell_padding: [5, 7]
+  head:
+    background_color: 263848
+    font_color: FFFFFF
+  body:
+    stripe_background_color: F3F6F8
+caption:
+  side: bottom
+  font_color: $brand_primary_color
+  font_size: 10
+codespan:
+  font_color: 933044
+  font_family: Knack
+conum:
+  font_family: Knack
+  font_color: 933044
+  font_size: $base_font_size
+  line_height: 4 / 3
+code:
+  font_size: 9.4
+  line_height: 1.23
+  background_color: F1F5F7
+  border_color: D4DFE4
+  border_radius: 3
+  padding: [9, 11]
+  font_family: Knack

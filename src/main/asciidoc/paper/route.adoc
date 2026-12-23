@@ -1,0 +1,89 @@
+[[route]]
+== How a request reaches your laptop
+
+=== Who starts the connection?
+
+A home router tracks outgoing connections so it can route replies. For a new inbound connection, an IPv4 forwarding rule can tell the router which computer to contact. If several homes share one public IPv4 address, the provider controls another gateway upstream. <<nat>>
+
+The connector opens an encrypted channel out to Cloudflare. Cloudflare can then send requests back towards the laptop over that channel. <<tunnel>>
+
+[[request]]
+.A request that needs a fresh response from Nginx
+[plantuml,phone-route,svg,pdfwidth=91%]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam ArrowColor #A20E31
+skinparam ParticipantBackgroundColor #F8E9ED
+skinparam ParticipantBorderColor #A20E31
+skinparam LifeLineBorderColor #64748B
+hide footbox
+participant Phone as B
+participant Resolver as R
+participant Cloudflare as E
+box "Linux laptop" #EFF4F6
+participant cloudflared as C
+participant Nginx as W
+end box
+C -> E : Open encrypted tunnel
+... a visitor opens the URL ...
+B -> R : Look up hostname
+R --> B : Edge address
+B -> E : HTTPS GET /
+E -> C : Forward over tunnel
+C -> W : HTTP GET /
+W --> C : index.html
+C --> E : Return file
+E --> B : HTTPS response
+@enduml
+----
+
+The phone first asks a DNS resolver where to reach the hostname. It then opens an HTTPS connection to Cloudflare. Cloudflare acts as a *reverse proxy*, accepting the request for the site and selecting the corresponding tunnel. The connector forwards the request to Nginx. The phone never connects directly to the home router.
+
+The browser reads the HTML and requests `style.css` and `app.js`. Clicking the button later changes a CSS class inside the browser. The button can still work after the server stops.
+
+<<<
+
+=== Follow the ports
+
+Why does the tunnel use port 80 when the local preview uses 8080? The laptop browser enters through a port that Docker publishes on the host. The connector is already on the Compose network, where it can reach Nginx directly. <<network>>
+
+[[ports-diagram]]
+.Two independent paths to the same web server
+[plantuml,local-routes,svg,pdfwidth=96%]
+----
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam ArrowColor #A20E31
+skinparam ParticipantBackgroundColor #F8E9ED
+skinparam ParticipantBorderColor #A20E31
+skinparam LifeLineBorderColor #64748B
+hide footbox
+participant "Laptop browser" as B
+participant "Docker port" as P
+box "Compose network" #EFF4F6
+participant Nginx as N
+participant cloudflared as C
+end box
+B -> P : 127.0.0.1:8080
+P -> N : Forward to port 80
+N --> B : Local preview
+C -> N : website:80
+N --> C : Response to connector
+@enduml
+----
+
+[cols="26,74",options="header",stripes=even]
+|===
+|Address or port |Which connection uses it?
+|`127.0.0.1:8080` |The browser on the Linux host reaches Docker's published port.
+|`website:80` |The connector looks up the service through Docker's internal DNS and contacts Nginx.
+|`443` |The visitor's browser uses the standard HTTPS port at Cloudflare.
+|`7844` |The connector contacts Cloudflare using QUIC over UDP or HTTP/2 over TCP. <<firewall>>
+|===
+
+Changing `8080` to `8081` affects the preview alone. Removing the `ports` block entirely would remove that preview route while leaving traffic between the two containers possible. Conversely, replacing `website` with `localhost` in the tunnel command tells the connector to contact itself.
+
+The browser's HTTPS session ends at Cloudflare. A separate encrypted connection protects the tunnel. The last hop in <<ports-diagram>> uses HTTP inside Docker. Cloudflare can process the page contents. If you move Nginx to another machine, review how to protect that last hop before carrying private data over it.

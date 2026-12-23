@@ -1,0 +1,32 @@
+= Self-Hosting a Public Web Server Using Cloudflare Tunnels
+Elias
+2026-12-23
+:doctype: book
+:pdf-theme: spengergasse
+:toc:
+:experimental:
+:toclevels: 2
+:sectnums:
+:sectnumlevels: 2
+:listing-caption: Listing
+:xrefstyle: short
+:lab: ../../../../lab
+:local-url: http://127.0.0.1:8080/
+
+include::paper/intro.adoc[]
+
+include::paper/setup.adoc[]
+
+include::paper/nginx.adoc[]
+
+include::paper/quick.adoc[]
+
+include::paper/route.adoc[]
+
+include::paper/operations.adoc[]
+
+include::paper/checks.adoc[]
+
+include::paper/conclusion.adoc[]
+
+include::paper/references.adoc[]

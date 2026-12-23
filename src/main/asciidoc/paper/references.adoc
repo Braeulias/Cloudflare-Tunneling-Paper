@@ -1,0 +1,26 @@
+[bibliography]
+== References
+
+The linked documentation was consulted on 23 December 2026.
+
+* [[[quickdocs,1]]] Cloudflare. https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/[Quick Tunnels].
+* [[[services,2]]] Docker. https://docs.docker.com/reference/compose-file/services/[Compose service configuration and health checks].
+* [[[network,3]]] Docker. https://docs.docker.com/compose/how-tos/networking/[Networking in Compose].
+* [[[nginxdocs,4]]] F5. https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-docker/[Deploying NGINX with Docker].
+* [[[mount,5]]] Docker. https://docs.docker.com/engine/storage/bind-mounts/[Bind mounts and read-only access].
+* [[[ports,6]]] Docker. https://docs.docker.com/engine/network/port-publishing/[Port publishing and mapping].
+* [[[profiles,7]]] Docker. https://docs.docker.com/compose/how-tos/profiles/[Using profiles with Compose].
+* [[[nat,8]]] P. Srisuresh and K. Egevang. https://www.rfc-editor.org/rfc/rfc3022[RFC 3022. Traditional IP Network Address Translator]. 2001.
+* [[[tunnel,9]]] Cloudflare. https://developers.cloudflare.com/tunnel/[Cloudflare Tunnel].
+* [[[firewall,10]]] Cloudflare. https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall/[Tunnel with firewall].
+* [[[startup,11]]] Docker. https://docs.docker.com/compose/how-tos/startup-order/[Control startup and shutdown order in Compose].
+* [[[curl,12]]] curl project. https://curl.se/docs/manpage.html[Command line manual and exit codes].
+* [[[errors,13]]] Cloudflare. https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/troubleshoot-tunnels/common-errors/[Common tunnel errors].
+* [[[named,14]]] Cloudflare. https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/dns/[DNS records for tunnels].
+
+[discrete]
+=== Project details
+
+HTL Spengergasse, Vienna · Programming and Software Engineering (POS) · 2026/27
+
+The examples use the accompanying `lab/` project. The diagrams were drawn in PlantUML. The browser images show Firefox. The terminal images show recorded Linux shell output rendered in xterm.js. OpenAI Codex assisted with writing, implementation, testing and document preparation.

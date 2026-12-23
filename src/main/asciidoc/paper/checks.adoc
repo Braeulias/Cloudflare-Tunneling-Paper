@@ -1,0 +1,58 @@
+[[diagnosis]]
+== Find the broken connection
+
+=== Test one boundary at a time
+
+If a public link fails, start on the laptop. First check whether Nginx responds. Then try the service name from a second container. Only then investigate the public hostname. Keeping these checks separate prevents an easy mistake, such as changing the router configuration when an HTML file is simply missing.
+
+[source,shell]
+----
+docker compose ps
+curl -I http://127.0.0.1:8080/
+docker compose run --rm --no-deps -T website \
+  wget -qO- http://website:80/ | cmp - website/index.html
+echo $?
+----
+
+The third command launches a temporary container using the same Nginx image and runs wget inside it. The original `website` service must already be running. The temporary container joins the project network and requests the root page by service name. An exit status of zero from `cmp` means the returned bytes matched. This tests the route a connector would use inside Docker.
+
+=== Stop and restore the origin
+
+Try this exercise with sharing switched off. Run `docker compose stop website` and repeat the local check. The terminal below uses curl's silent option and prints the exit code immediately afterwards. Run `docker compose start --wait website` to bring the stopped container back.
+
+[[failed]]
+.The stopped service produced curl exit 7. After restart Nginx returned HTTP 200.
+image::failure.png[Terminal showing failure and a successful HTTP response after restarting Nginx,pdfwidth=96%]
+
+Exit 7 means the client could not connect. A 404 is different. A server accepted the request and sent back an HTTP response saying the resource was missing. To see the difference, run `curl -I http://127.0.0.1:8080/missing.css` while Nginx is running. <<curl>>
+
+If you removed the containers with `down`, use `up -d` to create them again. The `start` command only starts containers that still exist.
+
+<<<
+
+=== Diagnose the public link
+
+With the connector active, use `docker compose logs --tail 30 cloudflared`. Check the latest URL against the one you opened. Quick Tunnels can take time to become reachable. Avoid repeatedly restarting the connector while checking one hostname because each restart may change it.
+
+[cols="34,66",options="header",stripes=even]
+|===
+|Symptom |Next useful check
+|The browser cannot find the hostname.
+|Copy the current hostname again. Try `getent hosts` followed by the hostname alone, without `https://`. Retry from a second network.
+|The connector cannot register.
+|Read its log for DNS and connection errors. Check whether the network permits outbound tunnel traffic on port 7844. <<firewall>>
+|Cloudflare reports a 502 and an unreachable origin.
+|Confirm that Nginx is running. Test `website:80` from the peer container. Check the protocol and service name in `--url`. <<errors>>
+|The page loads but looks wrong.
+|Inspect the individual CSS and JavaScript requests. Compare the filename and capitalisation with `ls website`.
+|The site disappeared after closing the laptop.
+|Wake the host and verify Internet access. Check both container states, then read the current hostname again.
+|===
+
+=== What happened during this deployment
+
+The lab ran on Linux with Docker Engine 29.7.2, Compose 5.4.0, Nginx 1.31.11 and cloudflared 2026.12.2. The local browser displayed both scenes. Editing the heading changed the served HTML without rebuilding. All three files matched their local copies, and the peer container retrieved the correct root document.
+
+On two separate Quick Tunnel starts the logs showed registration. Both generated names failed to resolve during testing. Curl reported exit 6, and a public DNS lookup returned NXDOMAIN, meaning the resolver reported that the name did not exist. The public HTML check never completed. The evidence identifies the point at which the request stopped, but it does not establish why the names were unavailable.
+
+Both connectors were removed after the trials. The browser screenshots show the local site. A successful visit from a phone on mobile data remains a check for the reader's deployment.
