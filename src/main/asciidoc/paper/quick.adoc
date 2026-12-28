@@ -115,4 +115,4 @@ The browser and the connector make independent choices. A browser developer pane
 docker compose logs cloudflared | grep 'Registered tunnel'
 ----
 
-Look for the protocol on the registration line. In the lab, the first startup reported QUIC. A successful connectivity test for both protocols would only show that both were available. On a restricted network, ordinary web browsing on port 443 can work while outbound tunnel traffic on 7844 is blocked. Opening an incoming port at home would not fix that problem.
+Look for the protocol on the registration line. A successful connectivity test for both protocols would only show that both were available. On a restricted network, ordinary web browsing on port 443 can work while outbound tunnel traffic on 7844 is blocked. Opening an incoming port at home would not fix that problem.

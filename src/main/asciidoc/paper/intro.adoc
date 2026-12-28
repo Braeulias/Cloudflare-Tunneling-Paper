@@ -1,7 +1,7 @@
 [[intro]]
 == From a laptop to a phone
 
-You have a website running on your laptop. You send a friend `http://localhost:8080/`. On their phone the address points straight back to the phone. How do you give them a link that reaches your laptop instead, even when they are using mobile data?
+You have a website running on your laptop. You want to share it with your friend, if you are in the same network you might host your own webserver, while tedious it carries out its purpose. But what if you and your friend are not with each other? What if your friend is using their mobile data? How do you give them a link that reaches your laptop instead, even when they are using mobile data?
 
 In this guide you will run a small website on Linux, open it locally and give it a temporary HTTPS address using Cloudflare Tunnel. You can try it without a domain, a Cloudflare account or a port forwarding rule on your router. <<quickdocs>>
 

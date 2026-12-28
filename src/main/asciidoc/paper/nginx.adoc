@@ -41,6 +41,7 @@ Open `{local-url}` on the laptop, adjusting the port if necessary. Binding to `1
 === Check the page and the files
 
 Click *Switch to dusk*. The background should change and the button should now read *Switch to dawn*. If the title appears without the mountains, check the stylesheet. If the landscape appears but the button does nothing, check the script in the browser's Network and Console panels.
+When using your own website, that should appear ofcourse.
 
 [[dusk]]
 .The same local page after the browser ran the button's click handler

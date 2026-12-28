@@ -3,7 +3,7 @@
 
 === How Cloudflare finds the right tunnel
 
-Suppose two classmates start identical copies of the lab. Each has a container named `website` and an Nginx server on port 80. The public links differ. How does Cloudflare know which laptop should return the page?
+Suppose two devices start identical copies of the wesbite. Each has a container named `website` and an Nginx server on port 80. The public links differ. How does Cloudflare know which laptop should return the page?
 
 There are three lookups. Each one answers a different question.
 
@@ -30,7 +30,7 @@ Accept: text/css
 
 The host identifies the site. The path `/style.css` identifies the file on that site. Cloudflare routes the request to the tunnel associated with the host. The connector uses the configured service URL to request `http://website:80/style.css`. Nginx reads `/usr/share/nginx/html/style.css`, which is the mounted copy of `website/style.css` on the laptop.
 
-This is why two classmates can use the same local service name. Each connector resolves it inside its own Compose network. Neither the phone nor Cloudflare's public DNS needs the container's IP address.
+Each connector resolves it inside its own Compose network. Neither the phone nor Cloudflare's public DNS needs the container's IP address.
 
 <<<
 
@@ -137,10 +137,4 @@ Compare that result with deliberately stopping Nginx using `docker compose stop 
 .A local connection failure followed by a successful HTTP response
 image::failure.png[Terminal showing curl exit 7 and HTTP 200 after restart,pdfwidth=93%]
 
-=== What the supplied launcher adds
 
-The finished `lab/compose.yaml` adds a health check. It fetches `/` inside Nginx and lets Compose wait for a successful response before starting cloudflared. It also restricts container privileges. Neither setting determines whether a phone can resolve the public name. <<startup>> <<services>>
-
-The optional `lab/start.sh` starts the online profile, extracts the URL from the current connector logs and repeats the HTML comparison from <<verify>>. Run `./stop.sh` in that folder even if verification fails. A failed check can leave the connector running.
-
-The central idea is simple. The laptop opens an outbound connection that Cloudflare can use in both directions. The visitor needs only the public hostname. The connector needs only a route to Nginx. Knowing which side uses which address explains both why the setup works without port forwarding and where to look when a page fails to load.

@@ -16,17 +16,17 @@ Look for both *Client* and *Server* under `docker version`. If only the client r
 
 === Choose a starting point
 
-The supplied project contains a `lab/` folder. For a guided build, open a terminal in the project root and copy only the demo files into a new directory. You will create `compose.yaml` in that directory in the next section.
+For a guided build, open a terminal in the project root and copy only the demo files into a new directory. You will create `compose.yaml` in that directory in the next section.
 
 [source,shell]
 ----
 mkdir alpine-light
-cp -r lab/website alpine-light/
 cd alpine-light
+mkdir website
 ls website
 ----
 
-You should see `index.html`, `style.css` and `app.js`. Leave the shell in this directory for the rest of the walkthrough. To try the finished example directly, use `cd lab` from the project root instead and skip the file edits. Its Compose file already includes the later improvements.
+In there create your basic website. You should see `index.html`, `style.css` and `app.js`. Leave the shell in this directory for the rest of the walkthrough. 
 
 === Why use containers?
 
