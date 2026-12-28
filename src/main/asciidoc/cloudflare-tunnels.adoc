@@ -1,6 +1,7 @@
 = Self-Hosting a Public Web Server Using Cloudflare Tunnels
-Elias
-2026-12-23
+:author: Elias Bräuer, 5EHIF 26/27
+:revdate: 2026-12-23
+:revremark: pass:[<a href="https://github.com/Braeulias/Cloudflare-Tunneling-Paper">github.com/Braeulias/Cloudflare-Tunneling-Paper</a>]
 :doctype: book
 :pdf-theme: spengergasse
 :toc:

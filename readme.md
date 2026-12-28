@@ -1,18 +1,16 @@
-# Golden master project to write ci compliant diploma thesis documents
+# Self-Hosting a Public Web Server Using Cloudflare Tunnels
 
-## Introduction
+A practical guide to hosting a website on Linux with Nginx, Docker Compose and Cloudflare Quick Tunnels.
 
-Documents should be placed into `src/main/asciidoc`.
+## Edit the paper
 
-## Necessary adaption steps
+Edit the [main AsciiDoc file](src/main/asciidoc/cloudflare-tunnels.adoc) or the [individual chapters](src/main/asciidoc/paper/).
 
-- configure filename in pom.xml
-- build via invocation of maven wrapper (`./mvnw`), no goal needed, because of default configuration
-- generated document(s) will be available in `target/asciidoc/pdf`
+## Build the PDF
 
-## Theme
+Install a JDK and run the Maven wrapper from the project root.
 
-* https://github.com/asciidoctor/asciidoctor-pdf/blob/v2.3.x/data/themes/base-theme.yml
-* https://github.com/asciidoctor/asciidoctor-pdf/blob/v2.3.x/data/themes/default-theme.yml
+- Linux or macOS: `./mvnw`
+- Windows PowerShell: `.\mvnw.cmd`
 
-Description of the theme keys: https://docs.asciidoctor.org/pdf-converter/latest/theme/extends/ and following pages...
+The PDF is generated at `target/asciidoc/pdf/cloudflare-tunnels.pdf`.
